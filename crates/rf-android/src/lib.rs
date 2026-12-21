@@ -3,9 +3,9 @@ use jni::sys::jstring;
 use jni::JNIEnv;
 use std::fs;
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "system" fn Java_com_zhmed_rustyfiles_NativeBridge_version(
-    mut env: JNIEnv,
+    env: JNIEnv,
     _class: JClass,
 ) -> jstring {
     env.new_string("RustyFiles core loaded")
@@ -13,7 +13,7 @@ pub extern "system" fn Java_com_zhmed_rustyfiles_NativeBridge_version(
         .into_raw()
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "system" fn Java_com_zhmed_rustyfiles_NativeBridge_listDir(
     mut env: JNIEnv,
     _class: JClass,
