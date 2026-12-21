@@ -1,4 +1,4 @@
-name: Build RustyFiles Android Core
+name: Build RustyFiles Android APK
 
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
     branches: [ main, master ]
 
 jobs:
-  build-so:
+  build-apk:
     runs-on: ubuntu-latest
 
     steps:
@@ -23,13 +23,25 @@ jobs:
 
       - name: Build Android arm64-v8a library
         run: |
-          # Replace rf-core with your JNI bridge crate once added (e.g., -p rf-android)
-           cargo ndk -t arm64-v8a -o ./jniLibs build --release -p rf-android
-          
+          cargo ndk -t arm64-v8a -o android/app/src/main/jniLibs build --release -p rf-android
 
-      - name: Upload compiled .so artifact
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        working-directory: android
+        run: gradle assembleDebug --no-daemon
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: rustyfiles-arm64-so
-          path: ./jniLibs/arm64-v8a/
-      
+          name: rustyfiles-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
