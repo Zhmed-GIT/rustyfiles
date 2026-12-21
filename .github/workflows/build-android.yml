@@ -24,7 +24,8 @@ jobs:
       - name: Build Android arm64-v8a library
         run: |
           # Replace rf-core with your JNI bridge crate once added (e.g., -p rf-android)
-          cargo ndk -t arm64-v8a -o ./jniLibs build --release -p rf-core
+           cargo ndk -t arm64-v8a -o ./jniLibs build --release -p rf-android
+          
 
       - name: Upload compiled .so artifact
         uses: actions/upload-artifact@v4
