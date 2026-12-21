@@ -1,0 +1,34 @@
+name: Build RustyFiles Android Core
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-so:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain & Android target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk
+
+      - name: Build Android arm64-v8a library
+        run: |
+          # Replace rf-core with your JNI bridge crate once added (e.g., -p rf-android)
+          cargo ndk -t arm64-v8a -o ./jniLibs build --release -p rf-core
+
+      - name: Upload compiled .so artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rustyfiles-arm64-so
+          path: ./jniLibs/arm64-v8a/
+      
